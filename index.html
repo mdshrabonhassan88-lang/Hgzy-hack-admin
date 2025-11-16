@@ -745,6 +745,17 @@
                             <option value="ultimate">Ultimate</option>
                         </select>
                     </div>
+
+                    <!-- NEW: User Management Fields -->
+                    <div class="form-group">
+                        <label class="form-label">Max Users (How many users can use this key)</label>
+                        <input type="number" id="maxUsers" class="form-input" value="1" min="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Max Logins Per User</label>
+                        <input type="number" id="maxLoginsPerUser" class="form-input" value="1" min="1">
+                    </div>
                     
                     <div class="form-group">
                         <label class="form-label">Notes (Optional)</label>
@@ -785,6 +796,16 @@
                     <div class="form-group">
                         <label class="form-label">Key Prefix</label>
                         <input type="text" id="keyPrefix" class="form-input" value="HGZY" placeholder="Enter key prefix">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Max Users Per Key</label>
+                        <input type="number" id="bulkMaxUsers" class="form-input" value="1" min="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Max Logins Per User</label>
+                        <input type="number" id="bulkMaxLoginsPerUser" class="form-input" value="1" min="1">
                     </div>
                     
                     <button id="generateBulkKeysBtn" class="btn btn-success">
@@ -1094,6 +1115,8 @@
                     expiryGroup.style.display = 'none';
                     usageLimitGroup.style.display = 'none';
                     document.getElementById('usageLimit').value = 9999;
+                    document.getElementById('maxUsers').value = 9999;
+                    document.getElementById('maxLoginsPerUser').value = 9999;
                 } else {
                     expiryGroup.style.display = 'none';
                     usageLimitGroup.style.display = 'block';
@@ -1117,6 +1140,8 @@
                 const expiryTime = document.getElementById('expiryTime').value;
                 const customExpiry = document.getElementById('customExpiry').value;
                 const keyPlan = document.getElementById('keyPlan').value;
+                const maxUsers = document.getElementById('maxUsers').value;
+                const maxLoginsPerUser = document.getElementById('maxLoginsPerUser').value;
                 const notes = document.getElementById('keyNotes').value;
                 
                 // Generate random key
@@ -1137,6 +1162,9 @@
                     isActive: true,
                     usageLimit: keyType === 'premium' ? 9999 : (keyType === 'temporary' ? 9999 : parseInt(usageLimit)),
                     usageCount: 0,
+                    maxUsers: parseInt(maxUsers),
+                    maxLoginsPerUser: parseInt(maxLoginsPerUser),
+                    currentUsers: [],
                     createdAt: new Date(),
                     expiresAt: expiresAt,
                     notes: notes,
@@ -1154,7 +1182,9 @@
                     keyDetails.innerHTML = `
                         Type: ${keyType.toUpperCase()} | 
                         Plan: ${keyPlan.toUpperCase()} | 
-                        Usage: ${keyData.usageLimit} times |
+                        Max Users: ${maxUsers} | 
+                        Logins Per User: ${maxLoginsPerUser} |
+                        Total Usage: ${keyData.usageLimit} times |
                         ${expiresAt ? 'Expires: ' + formatDate(expiresAt) : 'No expiry'}
                     `;
                     document.getElementById('generatedKeyContainer').style.display = 'block';
@@ -1179,6 +1209,8 @@
                 const prefix = document.getElementById('keyPrefix').value;
                 const keyType = document.getElementById('keyType').value;
                 const keyPlan = document.getElementById('keyPlan').value;
+                const maxUsers = document.getElementById('bulkMaxUsers').value;
+                const maxLoginsPerUser = document.getElementById('bulkMaxLoginsPerUser').value;
                 
                 if (count > 50) {
                     showNotification('Maximum 50 keys can be generated at once', 'error');
@@ -1198,6 +1230,9 @@
                             isActive: true,
                             usageLimit: 1,
                             usageCount: 0,
+                            maxUsers: parseInt(maxUsers),
+                            maxLoginsPerUser: parseInt(maxLoginsPerUser),
+                            currentUsers: [],
                             createdAt: new Date(),
                             expiresAt: null,
                             notes: 'Bulk generated key',
@@ -1358,6 +1393,7 @@
                             <td>
                                 <strong>${key.key}</strong>
                                 ${key.plan ? `<br><small style="color: var(--teal);">${key.plan.toUpperCase()}</small>` : ''}
+                                ${key.maxUsers ? `<br><small style="color: var(--indigo);">Users: ${key.currentUsers ? key.currentUsers.length : 0}/${key.maxUsers}</small>` : ''}
                             </td>
                             <td><span class="status-badge ${statusClass}">${status}</span></td>
                             <td>${formatDate(key.createdAt)}</td>
